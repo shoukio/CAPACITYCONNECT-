@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <div><span class="eyebrow">{{ assessment.course.title }}</span><h1>{% if question.pk %}Edit MCQ{% else %}Add MCQ{% endif %}</h1><p>{{ assessment.title }}</p></div>
+    <a class="btn btn-secondary" href="{% url 'manage_assessment' assessment.pk %}">Back to question bank</a>
+  </div>
+  <form class="card form-card" method="post">
+    {% csrf_token %}
+    {{ question_form.as_p }}
+    <h2>Answer options</h2>
+    {{ options_formset.management_form }}
+    {% if options_formset.non_form_errors %}
+      <div class="form-error">{{ options_formset.non_form_errors }}</div>
+    {% endif %}
+    {% for option_form in options_formset %}
+      <div class="quiz-question">
+        {% for hidden in option_form.hidden_fields %}{{ hidden }}{% endfor %}
+        {{ option_form.non_field_errors }}
+        {{ option_form.text.label_tag }}
+        {{ option_form.text }}
+        {{ option_form.text.errors }}
+        <label>{{ option_form.is_correct }} Correct answer</label>
+        {{ option_form.is_correct.errors }}
+        {% if option_form.instance.pk %}
+          <label>{{ option_form.DELETE }} Remove this option</label>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <p>Select exactly one correct answer and provide at least two options.</p>
+    <button class="btn btn-primary" type="submit">Save MCQ</button>
+  </form>
+</div>
+{% endblock %}

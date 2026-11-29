@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <div><span class="eyebrow">Assessment management</span><h1>Create assessment</h1></div>
+    <a class="btn btn-secondary" href="{% url 'assessment_list' %}">Back to assessments</a>
+  </div>
+  <form class="card form-card" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Create assessment</button>
+  </form>
+</div>
+{% endblock %}

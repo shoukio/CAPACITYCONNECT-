@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <div><span class="eyebrow">Assessment management</span><h1>{{ assessment.title }}</h1><p>Edit the course subject and assessment settings, or manage its MCQs.</p></div>
+    <a class="btn btn-secondary" href="{% url 'assessment_list' %}">Back to assessments</a>
+  </div>
+
+  <form class="card form-card" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Save assessment</button>
+  </form>
+
+  <section class="card" style="margin-top:20px">
+    <div class="page-header">
+      <div><span class="eyebrow">Question bank</span><h2>Multiple-choice questions</h2></div>
+      <a class="btn btn-primary" href="{% url 'add_assessment_question' assessment.pk %}"><i class="bi bi-plus-lg"></i> Add MCQ</a>
+    </div>
+    {% for question in questions %}
+      <article class="card" style="margin-top:12px">
+        <div class="page-header">
+          <div><strong>{{ forloop.counter }}. {{ question.text }}</strong><p>{{ question.marks }} mark{{ question.marks|pluralize }} · {{ question.get_question_type_display }}</p></div>
+          <div class="list-actions">
+            <a class="btn btn-secondary" href="{% url 'edit_assessment_question' assessment.pk question.pk %}">Edit MCQ</a>
+            <form method="post" action="{% url 'delete_assessment_question' assessment.pk question.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-secondary" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+        <ul>
+          {% for option in question.options.all %}
+            <li>{{ option.text }}{% if option.is_correct %} <strong>(Correct answer)</strong>{% endif %}</li>
+          {% empty %}
+            <li>No answer options added yet.</li>
+          {% endfor %}
+        </ul>
+      </article>
+    {% empty %}
+      <p class="empty-state">No MCQs added. Add questions that match the course subject.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

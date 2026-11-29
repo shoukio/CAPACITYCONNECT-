@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Create your account | Capacity Connect{% endblock %}
+{% block body_class %}auth-body register-body{% endblock %}
+{% block content %}
+<section class="register-shell">
+  <aside class="register-story">
+    <a class="brand" href="/"><span class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></span><span>Capacity <b>Connect</b></span></a>
+    <div class="story-copy">
+      <span class="story-kicker"><i class="bi bi-stars"></i> YOUR NEXT CHAPTER STARTS HERE</span>
+      <h1>Make room<br>to <span>grow.</span></h1>
+      <p>Build skills that matter, learn alongside your team, and turn your potential into progress.</p>
+      <div class="story-benefits">
+        <div><span class="benefit-icon violet"><i class="bi bi-compass"></i></span><span><strong>Find your direction</strong><small>Explore learning made for your goals</small></span></div>
+        <div><span class="benefit-icon mint"><i class="bi bi-graph-up-arrow"></i></span><span><strong>See your progress</strong><small>Every new skill moves you forward</small></span></div>
+        <div><span class="benefit-icon amber"><i class="bi bi-award"></i></span><span><strong>Celebrate milestones</strong><small>Collect certificates as you grow</small></span></div>
+      </div>
+    </div>
+    <div class="story-footer"><span class="story-avatars"><b>A</b><b>M</b><b>J</b><b><i class="bi bi-plus"></i></b></span><span>Learning better, together.</span></div>
+    <span class="story-orb orb-one"></span><span class="story-orb orb-two"></span>
+  </aside>
+  <div class="register-main">
+    <div class="register-topline"><span>Already part of the team?</span><a href="{% url 'login' %}">Sign in <i class="bi bi-arrow-up-right"></i></a></div>
+    <form class="register-card" method="post">
+      {% csrf_token %}
+      <div class="register-heading">
+        <span class="register-step">LET'S GET YOU STARTED</span>
+        <h2>Create your account</h2>
+        <p>A few details, then your learning journey begins.</p>
+      </div>
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="register-fields">
+        {% for field in form %}
+        <div class="register-field {% if field.name == 'password1' or field.name == 'password2' %}field-wide{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+          {% for error in field.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <label class="terms-note"><i class="bi bi-shield-check"></i><span>Your details stay within your organization and are used to set up your learning profile.</span></label>
+      <button class="btn btn-primary btn-block register-submit" type="submit">Create my account <i class="bi bi-arrow-right"></i></button>
+      <p class="register-signin">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </form>
+    <div class="register-legal">By continuing, you agree to your organization's learning and account policies.</div>
+  </div>
+</section>
+{% endblock %}

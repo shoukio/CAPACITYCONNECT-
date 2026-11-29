@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="content"><div class="page-header"><div><span class="eyebrow">Account</span><h1>My profile</h1></div></div><form class="card form-card" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Update profile</button></form></div>{% endblock %}

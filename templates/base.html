@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Capacity Connect{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  {% load static %}<link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% if user.is_authenticated %}
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard_router' %}"><span class="brand-mark">C</span><span>Capacity <b>Connect</b></span></a>
+    <nav>
+      {% if user.is_admin %}
+      <a href="{% url 'admin_dashboard' %}"><i class="bi bi-grid"></i><span>Overview</span></a>
+      <a href="{% url 'employee_list' %}"><i class="bi bi-people"></i><span>Employees</span></a>
+      <a href="{% url 'course_list' %}"><i class="bi bi-journal-richtext"></i><span>Courses</span></a>
+      <a href="{% url 'assessment_list' %}"><i class="bi bi-check2-square"></i><span>Assessments</span></a>
+      <a href="{% url 'competencies' %}"><i class="bi bi-graph-up-arrow"></i><span>Competencies</span></a>
+      <a href="{% url 'article_list' %}"><i class="bi bi-lightbulb"></i><span>Knowledge Hub</span></a>
+      <a href="{% url 'reports' %}"><i class="bi bi-bar-chart"></i><span>Reports & Analytics</span></a>
+      {% elif user.is_trainer %}
+      <a href="{% url 'trainer_dashboard' %}"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+      <a href="{% url 'course_list' %}"><i class="bi bi-journal-richtext"></i><span>My Courses</span></a>
+      <a href="{% url 'course_create' %}"><i class="bi bi-plus-square"></i><span>Create Course</span></a>
+      <a href="{% url 'assessment_list' %}"><i class="bi bi-check2-square"></i><span>Assessments</span></a>
+      {% else %}
+      <a href="{% url 'employee_dashboard' %}"><i class="bi bi-grid"></i><span>My Dashboard</span></a>
+      <a href="{% url 'course_list' %}"><i class="bi bi-compass"></i><span>Explore Courses</span></a>
+      <a href="{% url 'assessment_list' %}"><i class="bi bi-check2-square"></i><span>Assessments</span></a>
+      <a href="{% url 'competencies' %}"><i class="bi bi-person-badge"></i><span>My Competencies</span></a>
+      <a href="{% url 'article_list' %}"><i class="bi bi-lightbulb"></i><span>Knowledge Hub</span></a>
+      <a href="{% url 'certificate_list' %}"><i class="bi bi-award"></i><span>Certificates</span></a>
+      {% endif %}
+      <a href="{% url 'notification_list' %}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+      <a href="{% url 'profile' %}"><i class="bi bi-person"></i><span>My Profile</span></a>
+    </nav>
+  </aside>
+  <main class="main-shell">
+    <header class="topbar">
+      <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
+      <div class="breadcrumbs">{% block breadcrumbs %}Dashboard{% endblock %}</div>
+      <div class="top-actions">
+        <a class="icon-btn" href="{% url 'notification_list' %}" title="Notifications"><i class="bi bi-bell"></i></a>
+        <div class="avatar">{{ user.username|slice:':1'|upper }}</div>
+        <a class="profile-link" href="{% url 'profile' %}">{{ user.full_name|default:user.username }}</a>
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="icon-btn" title="Logout"><i class="bi bi-box-arrow-right"></i></button></form>
+      </div>
+    </header>
+  {% else %}
+  <main>
+  {% endif %}
+    {% if messages %}<div class="toast-stack">{% for message in messages %}<div class="toast {{ message.tags }}"><i class="bi bi-check-circle"></i>{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+    <section class="chatbot" id="chatbot" aria-label="Capacity Connect assistant">
+      <button class="chat-launcher" id="chatLauncher" type="button" aria-label="Open learning assistant" aria-expanded="false">
+        <i class="bi bi-chat-dots-fill"></i><span>Ask Connect</span>
+      </button>
+      <div class="chat-panel" id="chatPanel" hidden>
+        <header class="chat-header">
+          <div class="chat-bot-avatar"><i class="bi bi-stars"></i></div>
+          <div><strong>Connect assistant</strong><small>Learning help, whenever you need it</small></div>
+          <button class="chat-close" id="chatClose" type="button" aria-label="Close assistant"><i class="bi bi-x-lg"></i></button>
+        </header>
+        <div class="chat-messages" id="chatMessages" aria-live="polite">
+          <div class="chat-message bot-message">Hi! I can help you discover courses and answer questions about learning progress, assessments, and certificates.</div>
+          <div class="chat-suggestions" id="chatSuggestions">
+            <button type="button" data-prompt="Recommend a course">Find a course</button>
+            <button type="button" data-prompt="How do I track my progress?">Track progress</button>
+            <button type="button" data-prompt="How do certificates work?">Certificates</button>
+          </div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <label class="sr-only" for="chatInput">Ask a question</label>
+          <input id="chatInput" type="text" maxlength="300" placeholder="Ask a learning question…" autocomplete="off" required>
+          <button type="submit" aria-label="Send message"><i class="bi bi-arrow-up"></i></button>
+        </form>
+        <p class="chat-note">Helpful answers from your learning portal</p>
+      </div>
+    </section>
+  </main>
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

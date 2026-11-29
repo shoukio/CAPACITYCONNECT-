@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block breadcrumbs %}{{ course.title }}{% endblock %}
+{% block content %}
+<div class="content">
+  <div class="detail-layout">
+    <section class="course-detail-main">
+      <div class="card course-intro">
+        {% if course.thumbnail %}
+          <img class="course-intro-image" src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+        {% else %}
+          <img class="course-intro-image" src="{% static 'images/course-covers/' %}{{ course.category|slugify }}.svg" alt="{{ course.category }} course">
+        {% endif %}
+        <span class="eyebrow">{{ course.category }}</span>
+        <h1>{{ course.title }}</h1>
+        <p>{{ course.description }}</p>
+        <div class="course-tags">
+          <span><i class="bi bi-bar-chart"></i> {{ course.difficulty }}</span>
+          <span><i class="bi bi-clock"></i> {{ course.duration_hours }} hours</span>
+          <span><i class="bi bi-collection-play"></i> {{ course.modules.count }} modules</span>
+        </div>
+      </div>
+
+      <div class="card course-objectives">
+        <h3><i class="bi bi-bullseye"></i> What you'll learn</h3>
+        <div class="objective-copy">{{ course.learning_objectives|linebreaks }}</div>
+        {% if course.prerequisites %}
+        <div class="prerequisites"><strong><i class="bi bi-info-circle"></i> Before you begin</strong><p>{{ course.prerequisites }}</p></div>
+        {% endif %}
+      </div>
+
+      <section class="card curriculum-card">
+        <div class="curriculum-heading">
+          <div><span class="eyebrow">Course outline</span><h2>Explore the curriculum</h2></div>
+          <span class="curriculum-count">{{ course.modules.count }} modules</span>
+        </div>
+        {% for module in course.modules.all %}
+        <details class="course-module" {% if forloop.first %}open{% endif %}>
+          <summary>
+            <span class="module-count">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="module-title">{{ module.title }}<small>{{ module.lessons.count }} lessons</small></span>
+            <i class="bi bi-chevron-down module-chevron"></i>
+          </summary>
+          <div class="module-description">{{ module.learning_objective|default:"Work through the lessons and practice activities in this module." }}</div>
+          <div class="module-lesson-list">
+            {% for lesson in module.lessons.all %}
+            <article class="lesson-card">
+              <div class="lesson-card-heading">
+                <div class="lesson-name"><span class="lesson-index">{{ forloop.counter|stringformat:"02d" }}</span><h4>{{ lesson.title }}</h4></div>
+                {% if enrollment %}
+                {% if lesson.pk in completed_lesson_ids %}
+                <span class="lesson-completed"><i class="bi bi-check-circle-fill"></i> Completed</span>
+                {% else %}
+                <form method="post" action="{% url 'complete_lesson' enrollment.pk lesson.pk %}">{% csrf_token %}<button class="lesson-complete" type="submit"><i class="bi bi-check2"></i> Mark complete</button></form>
+                {% endif %}
+                {% elif lesson.is_preview %}
+                <span class="preview-label"><i class="bi bi-unlock"></i> Preview</span>
+                {% endif %}
+              </div>
+              <div class="lesson-content">{{ lesson.content|linebreaks }}</div>
+              {% if lesson.video_url %}<a class="material-link" href="{{ lesson.video_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-play-circle"></i> Watch lesson video</a>{% endif %}
+              {% for material in lesson.materials.all %}
+                {% if material.file %}<a class="material-link" href="{{ material.file.url }}"><i class="bi bi-file-earmark-arrow-down"></i> {{ material.title }}</a>{% endif %}
+                {% if material.external_url %}<a class="material-link" href="{{ material.external_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> {{ material.title }}</a>{% endif %}
+              {% endfor %}
+            </article>
+            {% empty %}<p class="empty-state">Lessons for this module will be added soon.</p>{% endfor %}
+          </div>
+        </details>
+        {% empty %}<p class="empty-state">The course outline is being prepared.</p>{% endfor %}
+      </section>
+
+      {% if course.materials.all %}
+      <section class="card course-resources">
+        <h3><i class="bi bi-paperclip"></i> Course resources</h3>
+        {% for material in course.materials.all %}
+          {% if not material.lesson %}
+            {% if material.file %}<a class="material-link" href="{{ material.file.url }}"><i class="bi bi-file-earmark-arrow-down"></i> {{ material.title }}</a>{% endif %}
+            {% if material.external_url %}<a class="material-link" href="{{ material.external_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> {{ material.title }}</a>{% endif %}
+          {% endif %}
+        {% endfor %}
+      </section>
+      {% endif %}
+    </section>
+
+    <aside class="course-detail-sidebar">
+      <div class="card course-details-card">
+        <div class="trainer-avatar">{{ course.trainer.full_name|default:course.trainer.username|slice:':1'|upper }}</div>
+        <span class="eyebrow">Course instructor</span>
+        <h3>{{ course.trainer.full_name|default:course.trainer.username }}</h3>
+        <p>{{ course.trainer.designation|default:'Learning Specialist' }}</p>
+        <div class="sidebar-divider"></div>
+        <div class="course-fact"><span>Level</span><strong>{{ course.difficulty }}</strong></div>
+        <div class="course-fact"><span>Estimated time</span><strong>{{ course.duration_hours }} hours</strong></div>
+        <div class="course-fact"><span>Course content</span><strong>{{ course.modules.count }} modules</strong></div>
+        {% if user.is_admin or user.is_trainer and course.trainer == user %}
+          <a class="btn btn-secondary btn-block" href="{% url 'course_edit' course.pk %}">Edit course</a>
+        {% elif not enrollment %}
+          <form method="post" action="{% url 'enroll' course.pk %}">{% csrf_token %}<button class="btn btn-primary btn-block">Enroll now <i class="bi bi-arrow-right"></i></button></form>
+          <small class="enrollment-note"><i class="bi bi-check-circle"></i> Learn at your own pace</small>
+        {% else %}
+          <div class="enrollment-progress"><div><strong>Your progress</strong><strong>{{ enrollment.progress }}%</strong></div><div class="progress"><span style="width:{{ enrollment.progress }}%"></span></div></div>
+          {% if enrollment.status == 'COMPLETED' %}
+            <p class="course-completed"><i class="bi bi-check-circle-fill"></i> Course completed</p>
+            {% if certificate %}
+              <a class="btn btn-primary btn-block" href="{% url 'certificate_pdf' certificate.pk %}"><i class="bi bi-award"></i> Download certificate</a>
+            {% elif assessments %}
+              <div class="course-assessment">
+                <strong>Course assessment</strong>
+                <p>Pass the multiple-choice assessment to earn your certificate.</p>
+                {% for assessment in assessments %}
+                  <a class="btn btn-primary btn-block" href="{% url 'take_assessment' assessment.pk %}">Take {{ assessment.title }}</a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="enrollment-note">Your course is complete. An assessment will be available here before your certificate can be issued.</p>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
