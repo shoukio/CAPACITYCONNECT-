@@ -9,7 +9,6 @@
     <img class="auth-illustration" src="{% static 'images/auth-learning.svg' %}" alt="A learning dashboard representing employee growth">
   </aside>
   <div class="auth-main">
-    <div class="auth-topline"><span>New here?</span><a href="{% url 'register' %}">Create account <i class="bi bi-arrow-right"></i></a></div>
     <form class="auth-card" method="post">
       {% csrf_token %}
       <div class="auth-card-heading">

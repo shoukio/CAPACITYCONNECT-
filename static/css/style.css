@@ -453,32 +453,6 @@ body {
   background-size:28px 28px;
   box-shadow:-24px 0 70px rgba(12,18,38,.12);
 }
-.auth-topline {
-  position:absolute;
-  top:32px;
-  right:clamp(28px,5vw,70px);
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:8px 10px 8px 14px;
-  border:1px solid #e7e8f1;
-  border-radius:999px;
-  background:#fff;
-  box-shadow:0 8px 24px rgba(31,38,76,.06);
-  color:#858c9d;
-  font-size:12px;
-}
-.auth-topline a {
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  min-height:34px;
-  padding:0 12px;
-  border-radius:999px;
-  color:#fff;
-  background:var(--primary);
-  font-weight:800;
-}
 .auth-card {
   width:min(390px,calc(100% - 56px));
   max-height: calc(100vh - 60px);
