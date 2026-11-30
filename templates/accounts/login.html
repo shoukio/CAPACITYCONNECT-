@@ -1,3 +1,25 @@
 {% extends 'base.html' %}
+{% block title %}Sign in | Capacity Connect{% endblock %}
 {% block body_class %}auth-body{% endblock %}
-{% block content %}<section class="auth-shell"><div class="auth-brand"><a class="brand dark" href="/"><span class="brand-mark">C</span><span>Capacity <b>Connect</b></span></a></div><form class="auth-card" method="post">{% csrf_token %}<span class="eyebrow">Welcome back</span><h1>Sign in to your workspace</h1>{{ form.as_p }}{% if form.errors %}<div class="form-error">Your username or password was invalid.</div>{% endif %}<button class="btn btn-primary btn-block" type="submit">Sign in</button><p class="auth-link">New employee? <a href="{% url 'register' %}">Create an account</a></p></form></section>{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <aside class="auth-brand">
+    <a class="brand" href="/"><span class="brand-mark"><i class="bi bi-link-45deg"></i></span><span>Capacity <b>Connect</b></span></a>
+    {% load static %}
+    <img class="auth-illustration" src="{% static 'images/auth-learning.svg' %}" alt="A learning dashboard representing employee growth">
+  </aside>
+  <div class="auth-main">
+    <div class="auth-topline"><span>New here?</span><a href="{% url 'register' %}">Create account <i class="bi bi-arrow-right"></i></a></div>
+    <form class="auth-card" method="post">
+      {% csrf_token %}
+      <div class="auth-card-heading">
+        <span class="auth-avatar"><i class="bi bi-person-fill"></i></span>
+        <div><span class="eyebrow">Member access</span><h1>Welcome back</h1></div>
+      </div>
+      {{ form.as_p }}
+      {% if form.errors %}<div class="form-error">Your username or password was invalid.</div>{% endif %}
+      <button class="btn btn-primary btn-block auth-submit" type="submit"><span>Enter workspace</span><i class="bi bi-arrow-right"></i></button>
+    </form>
+  </div>
+</section>
+{% endblock %}
