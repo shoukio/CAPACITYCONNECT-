@@ -439,6 +439,7 @@ body {
   height:calc(100% - 110px);
   object-fit:contain;
   object-position:center;
+}
 .auth-main {
   position:relative;
   z-index:2;
