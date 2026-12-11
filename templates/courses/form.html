@@ -1,1 +1,116 @@
-{% extends 'base.html' %}{% block content %}<div class="content"><div class="page-header"><div><span class="eyebrow">Course management</span><h1>{% if course %}Edit course{% else %}Create course{% endif %}</h1></div></div><form class="card form-card" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Save course</button></form></div>{% endblock %}
+{% extends 'base.html' %}
+{% block breadcrumbs %}Courses / {% if course %}Edit course{% else %}Create course{% endif %}{% endblock %}
+{% block content %}
+<div class="content course-editor-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">{% if course %}Update learning content{% else %}Course management{% endif %}</span>
+      <h1>{% if course %}Edit course{% else %}Create new course{% endif %}</h1>
+    </div>
+  </div>
+
+  <form class="course-editor" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="course-editor-main">
+      <section class="card course-editor-section">
+        <div class="section-heading-sm">
+          <span class="section-icon"><i class="bi bi-pencil-square"></i></span>
+          <div><h2>Course details</h2><p>Define the basic information learners will see.</p></div>
+        </div>
+        <div class="course-field course-field-full">
+          <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+          {{ form.title }}
+          {% if form.title.errors %}<div class="field-error">{{ form.title.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="course-field-grid">
+          <div class="course-field">
+            <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+            {{ form.category }}
+            {% if form.category.errors %}<div class="field-error">{{ form.category.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="course-field">
+            <label for="{{ form.difficulty.id_for_label }}">{{ form.difficulty.label }}</label>
+            {{ form.difficulty }}
+            {% if form.difficulty.errors %}<div class="field-error">{{ form.difficulty.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="course-field">
+          <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+          {{ form.description }}
+          {% if form.description.errors %}<div class="field-error">{{ form.description.errors|striptags }}</div>{% endif %}
+        </div>
+      </section>
+
+      <section class="card course-editor-section">
+        <div class="section-heading-sm">
+          <span class="section-icon mint"><i class="bi bi-bullseye"></i></span>
+          <div><h2>Learning plan</h2><p>Set expectations and prerequisites for this course.</p></div>
+        </div>
+        <div class="course-field">
+          <label for="{{ form.learning_objectives.id_for_label }}">{{ form.learning_objectives.label }}</label>
+          {{ form.learning_objectives }}
+          {% if form.learning_objectives.errors %}<div class="field-error">{{ form.learning_objectives.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="course-field">
+          <label for="{{ form.prerequisites.id_for_label }}">{{ form.prerequisites.label }}</label>
+          {{ form.prerequisites }}
+          {% if form.prerequisites.errors %}<div class="field-error">{{ form.prerequisites.errors|striptags }}</div>{% endif %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="course-editor-sidebar">
+      <section class="card course-editor-section">
+        <div class="section-heading-sm compact">
+          <span class="section-icon amber"><i class="bi bi-sliders"></i></span>
+          <div><h2>Publishing</h2></div>
+        </div>
+        {% if form.trainer %}
+        <div class="course-field">
+          <label for="{{ form.trainer.id_for_label }}">{{ form.trainer.label }}</label>
+          {{ form.trainer }}
+          {% if form.trainer.errors %}<div class="field-error">{{ form.trainer.errors|striptags }}</div>{% endif %}
+        </div>
+        {% endif %}
+        <div class="course-field">
+          <label for="{{ form.duration_hours.id_for_label }}">{{ form.duration_hours.label }} <span>(hours)</span></label>
+          {{ form.duration_hours }}
+          {% if form.duration_hours.errors %}<div class="field-error">{{ form.duration_hours.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="course-field">
+          <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+          {{ form.status }}
+          {% if form.status.errors %}<div class="field-error">{{ form.status.errors|striptags }}</div>{% endif %}
+        </div>
+      </section>
+
+      <section class="card course-editor-section">
+        <div class="section-heading-sm compact">
+          <span class="section-icon pink"><i class="bi bi-image"></i></span>
+          <div><h2>Cover image</h2></div>
+        </div>
+        <label class="course-upload" for="{{ form.thumbnail.id_for_label }}">
+          {% if course.thumbnail %}
+            <img src="{{ course.thumbnail.url }}" alt="Current course cover">
+          {% else %}
+            <span class="upload-placeholder"><i class="bi bi-cloud-arrow-up"></i><strong>Choose an image</strong><small>PNG or JPG</small></span>
+          {% endif %}
+        </label>
+        {{ form.thumbnail }}
+        {% if form.thumbnail.errors %}<div class="field-error">{{ form.thumbnail.errors|striptags }}</div>{% endif %}
+      </section>
+
+      <div class="course-editor-actions">
+        <a class="btn btn-secondary" href="{% if course %}{% url 'course_detail' course.pk %}{% else %}{% url 'course_list' %}{% endif %}">Cancel</a>
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-check2"></i>{% if course %}Save changes{% else %}Create course{% endif %}
+        </button>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

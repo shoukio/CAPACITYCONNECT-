@@ -45,7 +45,7 @@ def course_detail(request, pk):
 def course_create(request):
     if not (request.user.is_admin() or request.user.is_trainer()):
         return redirect('course_list')
-    form = CourseForm(request.POST or None, request.FILES or None)
+    form = CourseForm(request.POST or None, request.FILES or None, user=request.user)
     if request.method == 'POST' and form.is_valid():
         course = form.save(commit=False)
         if request.user.is_trainer():
@@ -61,7 +61,7 @@ def course_edit(request, pk):
     course = get_object_or_404(Course, pk=pk)
     if not request.user.is_admin() and course.trainer != request.user:
         return redirect('course_detail', pk=pk)
-    form = CourseForm(request.POST or None, request.FILES or None, instance=course)
+    form = CourseForm(request.POST or None, request.FILES or None, instance=course, user=request.user)
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, 'Course updated.')
