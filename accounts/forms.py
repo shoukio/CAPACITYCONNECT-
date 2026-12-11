@@ -26,4 +26,19 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = CustomUser
         fields = ('full_name','email','designation','department','phone','profile_photo')
-        widgets = {name: forms.TextInput(attrs={'class':'form-control'}) for name in ('full_name','email','designation','phone')}
+        labels = {
+            'full_name': 'Full name',
+            'email': 'Email address',
+            'designation': 'Job title',
+            'department': 'Department',
+            'phone': 'Phone number',
+            'profile_photo': 'Profile photo',
+        }
+        widgets = {
+            'full_name': forms.TextInput(attrs={'class':'form-control','placeholder':'Enter your full name'}),
+            'email': forms.EmailInput(attrs={'class':'form-control','placeholder':'name@company.com'}),
+            'designation': forms.TextInput(attrs={'class':'form-control','placeholder':'e.g. Learning Analyst'}),
+            'department': forms.Select(attrs={'class':'form-control'}),
+            'phone': forms.TextInput(attrs={'class':'form-control','placeholder':'e.g. +1 555 000 0000'}),
+            'profile_photo': forms.ClearableFileInput(attrs={'class':'profile-photo-input','accept':'image/*'}),
+        }

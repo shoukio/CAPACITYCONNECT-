@@ -1,1 +1,117 @@
-{% extends 'base.html' %}{% block content %}<div class="content"><div class="page-header"><div><span class="eyebrow">Account</span><h1>My profile</h1></div></div><form class="card form-card" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Update profile</button></form></div>{% endblock %}
+{% extends 'base.html' %}
+{% block breadcrumbs %}My Profile{% endblock %}
+{% block content %}
+<div class="content profile-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Account settings</span>
+      <h1>My profile</h1>
+    </div>
+  </div>
+
+  <form class="profile-layout" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <aside class="profile-summary card">
+      <div class="profile-cover">
+        <span class="profile-status-dot"></span>
+      </div>
+      <div class="profile-photo-wrap">
+        {% if user.profile_photo %}
+          <img class="profile-photo" src="{{ user.profile_photo.url }}" alt="{{ user.full_name|default:user.username }}">
+        {% else %}
+          <span class="profile-photo-fallback">{{ user.full_name|default:user.username|slice:":1"|upper }}</span>
+        {% endif %}
+        <label class="profile-photo-edit" for="{{ form.profile_photo.id_for_label }}" title="Change profile photo">
+          <i class="bi bi-camera-fill"></i>
+        </label>
+      </div>
+
+      <div class="profile-summary-main">
+        <h2>{{ user.full_name|default:user.username }}</h2>
+        <p>{{ user.designation|default:"Team member" }}</p>
+        <span class="profile-role">{{ user.get_role_display }}</span>
+      </div>
+
+      <div class="profile-details">
+        {% if user.department %}
+        <div class="profile-detail-row">
+          <i class="bi bi-building"></i>
+          <div><small>Department</small><strong>{{ user.department.name }}</strong></div>
+        </div>
+        {% endif %}
+        {% if employee_profile %}
+        <div class="profile-detail-row">
+          <i class="bi bi-person-badge"></i>
+          <div><small>Employee ID</small><strong>{{ employee_profile.employee_id }}</strong></div>
+        </div>
+        {% endif %}
+        {% if employee_profile.location %}
+        <div class="profile-detail-row">
+          <i class="bi bi-geo-alt"></i>
+          <div><small>Location</small><strong>{{ employee_profile.location }}</strong></div>
+        </div>
+        {% endif %}
+        {% if user.email %}
+        <div class="profile-detail-row">
+          <i class="bi bi-envelope"></i>
+          <div><small>Email</small><strong>{{ user.email }}</strong></div>
+        </div>
+        {% endif %}
+      </div>
+    </aside>
+
+    <section class="profile-main">
+      <div class="card profile-form-card">
+        <div class="profile-section-header">
+          <span class="profile-section-icon"><i class="bi bi-person-lines-fill"></i></span>
+          <div>
+            <h2>Personal information</h2>
+            <p>Update your profile details and contact information.</p>
+          </div>
+        </div>
+
+        <div class="profile-fields">
+          <div class="profile-field">
+            <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="profile-field">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="field-error">{{ form.email.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="profile-field">
+            <label for="{{ form.designation.id_for_label }}">{{ form.designation.label }}</label>
+            {{ form.designation }}
+            {% if form.designation.errors %}<div class="field-error">{{ form.designation.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="profile-field">
+            <label for="{{ form.department.id_for_label }}">{{ form.department.label }}</label>
+            {{ form.department }}
+            {% if form.department.errors %}<div class="field-error">{{ form.department.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="profile-field profile-field-full">
+            <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="field-error">{{ form.phone.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="profile-photo-field">
+            {{ form.profile_photo }}
+            {% if form.profile_photo.errors %}<div class="field-error">{{ form.profile_photo.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <a class="btn btn-secondary" href="{% if user.is_admin %}{% url 'admin_dashboard' %}{% elif user.is_trainer %}{% url 'trainer_dashboard' %}{% else %}{% url 'employee_dashboard' %}{% endif %}">Cancel</a>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save changes</button>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}

@@ -1,1 +1,130 @@
-{% extends 'base.html' %}{% block content %}<div class="content"><div class="page-header"><div><span class="eyebrow">Capability profile</span><h1>My competencies</h1></div></div><div class="competency-grid"><div class="card"><h3>Current skill levels</h3>{% for record in records %}<div class="competency-row"><strong>{{ record.competency.name }}</strong><span>{{ record.rating }} / 5</span></div><div class="progress" style="margin:8px 0 16px"><span style="width:{% widthratio record.rating 5 100 %}%"></span></div>{% empty %}<p>No competency records yet.</p>{% endfor %}</div><div class="card"><h3>Recommended next steps</h3>{% for course in recommendations %}<a class="module" style="display:block" href="{% url 'course_detail' course.pk %}"><strong>{{ course.title }}</strong><p>{{ course.category }}</p></a>{% empty %}<p>No skill-gap recommendations yet. Assessment results and competency reviews will appear here.</p>{% endfor %}</div></div></div>{% endblock %}
+{% extends 'base.html' %}
+{% block breadcrumbs %}My Competencies{% endblock %}
+{% block content %}
+<div class="content competency-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Capability profile</span>
+      <h1>Competency gaps</h1>
+    </div>
+  </div>
+
+  <div class="competency-summary">
+    <article class="competency-stat">
+      <span class="competency-stat-icon"><i class="bi bi-grid-3x3-gap"></i></span>
+      <div><small>Skills assessed</small><strong>{{ records|length }}</strong></div>
+    </article>
+    <article class="competency-stat">
+      <span class="competency-stat-icon coral"><i class="bi bi-exclamation-diamond"></i></span>
+      <div><small>Skill gaps</small><strong>{{ gaps|length }}</strong></div>
+    </article>
+    <article class="competency-stat">
+      <span class="competency-stat-icon mint"><i class="bi bi-graph-up-arrow"></i></span>
+      <div><small>Average rating</small><strong>{{ average_rating|floatformat:1 }} / 5</strong></div>
+    </article>
+  </div>
+
+  <div class="competency-layout">
+    <section class="card skill-profile">
+      <div class="competency-section-header">
+        <div>
+          <h2>Skill profile</h2>
+          <p>Current performance compared with your target level.</p>
+        </div>
+        <span class="skill-count">{{ records|length }} skills</span>
+      </div>
+
+      <div class="skill-table">
+        <div class="skill-table-head">
+          <span>Competency</span>
+          <span>Progress</span>
+          <span>Level</span>
+        </div>
+        {% for record in records %}
+        <article class="skill-row">
+          <div class="skill-name">
+            <span class="skill-icon"><i class="bi bi-award"></i></span>
+            <div>
+              <strong>{{ record.competency.name }}</strong>
+              <small>{{ record.competency.skill_category|default:"General capability" }}</small>
+            </div>
+          </div>
+          <div class="skill-progress">
+            <div class="skill-progress-track">
+              <span class="{% if record.rating >= record.target_rating %}met{% elif record.rating <= 2 %}low{% endif %}" style="width:{% widthratio record.rating 5 100 %}%"></span>
+              <i class="target-marker" style="left:{% widthratio record.target_rating 5 100 %}%"></i>
+            </div>
+          </div>
+          <div class="skill-level">
+            <strong>{{ record.rating }}<span>/5</span></strong>
+            {% if record.rating >= record.target_rating %}
+              <small class="level-met">Target met</small>
+            {% else %}
+              <small class="level-gap">{{ record.gap_difference }} level gap</small>
+            {% endif %}
+          </div>
+        </article>
+        {% empty %}
+        <div class="competency-empty">
+          <i class="bi bi-person-badge"></i>
+          <strong>No competency records yet</strong>
+          <p>Complete assessments or ask your evaluator for a competency review.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="gap-sidebar">
+      <section class="card priority-card">
+        <div class="competency-section-header compact">
+          <div>
+            <h2>Priority gaps</h2>
+            <p>Skills below target</p>
+          </div>
+          <span class="gap-count">{{ gaps|length }}</span>
+        </div>
+        {% for gap in gaps|slice:":4" %}
+        <article class="gap-item">
+          <div>
+            <strong>{{ gap.competency.name }}</strong>
+            <small>{{ gap.rating }} / {{ gap.target_rating }} target</small>
+          </div>
+          <span class="gap-badge">{{ gap.gap_difference }} level</span>
+        </article>
+        {% empty %}
+        <div class="priority-empty">
+          <i class="bi bi-check2-circle"></i>
+          <strong>All targets met</strong>
+          <p>No priority gaps are currently identified.</p>
+        </div>
+        {% endfor %}
+      </section>
+
+      <section class="card recommendation-card">
+        <div class="competency-section-header compact">
+          <div>
+            <h2>Recommended courses</h2>
+            <p>Next steps for your development</p>
+          </div>
+        </div>
+        {% for course in recommendations|slice:":3" %}
+        <a class="recommendation-item" href="{% url 'course_detail' course.pk %}">
+          <span class="recommendation-icon"><i class="bi bi-journal-bookmark"></i></span>
+          <span>
+            <strong>{{ course.title }}</strong>
+            <small>{{ course.category }} · {{ course.duration_hours }}h</small>
+          </span>
+          <i class="bi bi-chevron-right"></i>
+        </a>
+        {% empty %}
+        <div class="priority-empty">
+          <i class="bi bi-lightbulb"></i>
+          <strong>No recommendations yet</strong>
+          <p>Courses matching your skill gaps will appear here.</p>
+        </div>
+        {% endfor %}
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

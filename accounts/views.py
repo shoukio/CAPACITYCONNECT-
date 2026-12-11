@@ -38,4 +38,8 @@ def profile(request):
             return redirect('profile')
     else:
         form = ProfileForm(instance=request.user)
-    return render(request, 'accounts/profile.html', {'form': form})
+    employee_profile = getattr(request.user, 'employee_profile', None)
+    return render(request, 'accounts/profile.html', {
+        'form': form,
+        'employee_profile': employee_profile,
+    })
